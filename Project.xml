@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<project>
+	<app title="orbbox" file="orbbox" main="Main" version="0.1.0" company="orbbox" package="com.orbbox.game" />
+	<app preloader="flixel.system.FlxPreloader" />
+
+	<window width="1280" height="720" fps="60" background="#0B0B14" hardware="true" vsync="false" />
+	<window if="mobile" orientation="landscape" fullscreen="true" resizable="false" />
+	<window if="desktop" fullscreen="false" resizable="true" />
+
+	<source path="source" />
+	<java path="java" if="android" />
+
+	<haxelib name="openfl" />
+	<haxelib name="flixel" />
+
+	<haxedef name="FLX_NO_DEBUG" unless="debug" />
+	<haxedef name="FLX_NO_FOCUS_LOST_SCREEN" />
+
+	<!-- Android -->
+	<config:android permission="android.permission.READ_EXTERNAL_STORAGE" />
+	<config:android permission="android.permission.WRITE_EXTERNAL_STORAGE" />
+	<config:android target-sdk-version="29" />
+	<architecture name="armv7" if="android" />
+	<architecture name="arm64" if="android" />
+</project>

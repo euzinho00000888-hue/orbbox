@@ -1,0 +1,119 @@
+name: Build orbbox
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  HAXE_VERSION: 4.3.6
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: krdlab/setup-haxe@v1
+        with:
+          haxe-version: ${{ env.HAXE_VERSION }}
+      - name: Instalar libs
+        shell: bash
+        run: |
+          haxelib install lime 8.1.2 --quiet
+          haxelib install openfl 9.3.3 --quiet
+          haxelib install flixel 5.6.2 --quiet
+          haxelib install hxcpp --quiet
+          haxelib run lime setup -alias -y
+      - name: Compilar
+        run: haxelib run lime build windows -release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: orbbox-windows
+          path: export/release/windows/bin
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: krdlab/setup-haxe@v1
+        with:
+          haxe-version: ${{ env.HAXE_VERSION }}
+      - name: Dependencias do sistema
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++ libgl1-mesa-dev libglu1-mesa-dev libasound2-dev \
+            libx11-dev libxext-dev libxi-dev libxrandr-dev libxinerama-dev libxcursor-dev \
+            libpulse-dev libdbus-1-dev libudev-dev libwayland-dev libxkbcommon-dev
+      - name: Instalar libs
+        run: |
+          haxelib install lime 8.1.2 --quiet
+          haxelib install openfl 9.3.3 --quiet
+          haxelib install flixel 5.6.2 --quiet
+          haxelib install hxcpp --quiet
+          haxelib run lime setup -alias -y
+      - name: Compilar
+        run: haxelib run lime build linux -release
+      - name: Empacotar
+        run: |
+          cd export/release/linux/bin
+          chmod +x orbbox
+          tar -czf $GITHUB_WORKSPACE/orbbox-linux.tar.gz .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: orbbox-linux
+          path: orbbox-linux.tar.gz
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: krdlab/setup-haxe@v1
+        with:
+          haxe-version: ${{ env.HAXE_VERSION }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: android-actions/setup-android@v3
+      - uses: nttld/setup-ndk@v1
+        id: ndk
+        with:
+          ndk-version: r21e
+      - name: Plataformas do Android
+        run: sdkmanager "platforms;android-29" "build-tools;29.0.3"
+      - name: Instalar libs
+        run: |
+          haxelib install lime 8.1.2 --quiet
+          haxelib install openfl 9.3.3 --quiet
+          haxelib install flixel 5.6.2 --quiet
+          haxelib install hxcpp --quiet
+          haxelib run lime setup -alias -y
+          lime config ANDROID_SDK $ANDROID_HOME
+          lime config ANDROID_NDK_ROOT ${{ steps.ndk.outputs.ndk-path }}
+          lime config JAVA_HOME $JAVA_HOME
+          lime config ANDROID_SETUP true
+      - name: Chave de assinatura (so para o APK ser instalavel)
+        run: |
+          keytool -genkey -v -keystore $RUNNER_TEMP/orbbox.keystore -alias orbbox \
+            -keyalg RSA -keysize 2048 -validity 10000 -storepass orbbox123 -keypass orbbox123 \
+            -dname "CN=orbbox, O=orbbox, C=BR"
+      - name: Compilar
+        run: |
+          lime build android -release \
+            -keystore=$RUNNER_TEMP/orbbox.keystore -keystore-alias=orbbox \
+            -keystore-password=orbbox123 -keystore-alias-password=orbbox123 \
+          || lime build android -debug
+      - name: Liberar acesso a pasta .orb (requestLegacyExternalStorage) e recompilar o APK
+        run: |
+          MANIFEST=$(find export -path "*src/main/AndroidManifest.xml" | head -n 1)
+          echo "Manifest: $MANIFEST"
+          grep -q requestLegacyExternalStorage "$MANIFEST" || sed -i 's/<application/<application android:requestLegacyExternalStorage="true"/' "$MANIFEST"
+          grep -n "<application" "$MANIFEST"
+          PROJ=$(dirname $(dirname $(dirname $(dirname "$MANIFEST"))))
+          cd "$PROJ"
+          chmod +x gradlew
+          if echo "$PROJ" | grep -q "/release/"; then ./gradlew assembleRelease; else ./gradlew assembleDebug; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: orbbox-android
+          path: export/**/*.apk

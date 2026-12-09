@@ -1,0 +1,40 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Musicas: o site so guarda LINKS externos (MediaFire / Google Drive).
+    match /songs/{songId} {
+
+      // Qualquer pessoa le, mas so as musicas aprovadas.
+      // (a consulta do site usa where("approved", "==", true))
+      allow read: if resource.data.approved == true;
+
+      // Qualquer pessoa pode ENVIAR uma musica, mas ela nasce com approved == false.
+      // Voce aprova pelo console do Firebase (mude approved para true).
+      allow create: if request.resource.data.keys().hasAll(['name', 'description', 'link', 'mode', 'approved', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['name', 'description', 'link', 'mode', 'author', 'approved', 'createdAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 1
+        && request.resource.data.name.size() <= 60
+        && request.resource.data.description is string
+        && request.resource.data.description.size() <= 500
+        && request.resource.data.get('author', '') is string
+        && request.resource.data.get('author', '').size() <= 30
+        && request.resource.data.mode in ['lanes', 'orbbox', 'both']
+        && request.resource.data.link is string
+        && request.resource.data.link.size() <= 500
+        && request.resource.data.link.matches('^https://(www\\.)?(mediafire\\.com|drive\\.google\\.com|docs\\.google\\.com)/.*')
+        && request.resource.data.approved == false
+        && request.resource.data.createdAt == request.time;
+
+      // Ninguem edita ou apaga pelo site (use o console do Firebase).
+      allow update, delete: if false;
+    }
+
+    // Todo o resto fica fechado.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
