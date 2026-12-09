@@ -114,7 +114,16 @@ jobs:
             -keystore=$RUNNER_TEMP/orbbox.keystore -keystore-alias=orbbox \
             -keystore-password=orbbox123 -keystore-alias-password=orbbox123 \
           || lime build android -debug
+      - name: Localizar APK
+        run: |
+          find "$GITHUB_WORKSPACE" -maxdepth 4 -type d -not -path "*/.git*" | head -40
+          APKS=$(find "$GITHUB_WORKSPACE" "$HOME" -name "*.apk" -not -path "*/node_modules/*" 2>/dev/null | grep -v "/android-sdk/" | head -20)
+          echo "APKs encontrados:"; echo "$APKS"
+          APK=$(echo "$APKS" | grep -i release | head -n 1)
+          [ -z "$APK" ] && APK=$(echo "$APKS" | head -n 1)
+          [ -z "$APK" ] && { echo "Nenhum APK encontrado"; exit 1; }
+          cp "$APK" "$GITHUB_WORKSPACE/orbbox.apk"
       - uses: actions/upload-artifact@v4
         with:
           name: orbbox-android
-          path: export/**/*.apk
+          path: orbbox.apk

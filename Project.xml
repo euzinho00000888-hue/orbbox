@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <project>
-	<app title="orbbox" file="orbbox" main="Main" version="0.1.0" company="orbbox" package="com.orbbox.game" />
+	<app title="orbbox" file="orbbox" path="export" main="Main" version="0.1.0" company="orbbox" package="com.orbbox.game" />
 	<app preloader="flixel.system.FlxPreloader" />
 
 	<window width="1280" height="720" fps="60" background="#0B0B14" hardware="true" vsync="false" />
