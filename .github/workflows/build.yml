@@ -74,13 +74,15 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - uses: android-actions/setup-android@v3
       - uses: nttld/setup-ndk@v1
         id: ndk
         with:
           ndk-version: r21e
       - name: Plataformas do Android
-        run: sdkmanager "platforms;android-29" "build-tools;29.0.3"
+        run: |
+          SDKM=$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager
+          yes | $SDKM --licenses > /dev/null || true
+          $SDKM "platforms;android-29" "build-tools;29.0.3"
       - name: Instalar libs
         run: |
           haxelib install lime 8.1.2 --quiet

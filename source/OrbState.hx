@@ -37,7 +37,7 @@ class OrbState extends FlxState {
 	var finished = false;
 	var failed = false;
 	var next = 0;
-	var active:Array<ONote> = [];
+	var live:Array<ONote> = [];
 	var pool:Array<Array<FlxSprite>> = [[], []];
 	var tpl:Array<FlxSprite> = [];
 	var zone:FlxSprite;
@@ -136,7 +136,7 @@ class OrbState extends FlxState {
 	function tap():Void {
 		var best:ONote = null;
 		var bd = 1e9;
-		for (n in active) {
+		for (n in live) {
 			if (n.hit)
 				continue;
 			var d = Math.abs(n.t - pos);
@@ -152,7 +152,7 @@ class OrbState extends FlxState {
 		hud.judge(r);
 		zone.color = Hud.COLORS[r];
 		best.hit = true;
-		active.remove(best);
+		live.remove(best);
 		var spr = best.spr;
 		var dir = best.dir;
 		FlxTween.tween(spr.scale, {x: 2.2, y: 2.2}, 0.25);
@@ -186,7 +186,7 @@ class OrbState extends FlxState {
 		var lap = chart.lap;
 		while (next < chart.notes.length && chart.notes[next].t - pos < lap + 50) {
 			var d = chart.notes[next];
-			active.push({t: d.t, dir: d.dir, hit: false, spr: acquire(d.dir)});
+			live.push({t: d.t, dir: d.dir, hit: false, spr: acquire(d.dir)});
 			next++;
 		}
 
@@ -204,14 +204,14 @@ class OrbState extends FlxState {
 		var s = 1 + 0.04 * (1 - frac);
 		disc.scale.set(s, s);
 
-		var i = active.length - 1;
+		var i = live.length - 1;
 		while (i >= 0) {
-			var n = active[i];
+			var n = live[i];
 			var dt = n.t - pos;
 			if (dt < -Hud.WINDOW) {
 				hud.judge(4);
 				release(n.spr, n.dir);
-				active.splice(i, 1);
+				live.splice(i, 1);
 				i--;
 				continue;
 			}
@@ -227,7 +227,7 @@ class OrbState extends FlxState {
 		}
 
 		var lastT = chart.notes.length > 0 ? chart.notes[chart.notes.length - 1].t : 0;
-		if (started && next >= chart.notes.length && active.length == 0 && pos > lastT + 1500)
+		if (started && next >= chart.notes.length && live.length == 0 && pos > lastT + 1500)
 			finish();
 	}
 

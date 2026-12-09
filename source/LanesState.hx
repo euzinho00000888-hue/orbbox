@@ -32,7 +32,7 @@ class LanesState extends FlxState {
 	var x0:Float;
 	var pxPerMs:Float;
 	var next = 0;
-	var active:Array<LaneNote> = [];
+	var live:Array<LaneNote> = [];
 	var templates:Array<FlxSprite> = [];
 	var receptors:Array<FlxSprite> = [];
 	var tails:FlxGroup;
@@ -124,7 +124,7 @@ class LanesState extends FlxState {
 	}
 
 	function drop(n:LaneNote):Void {
-		active.remove(n);
+		live.remove(n);
 		heads.remove(n, true);
 		n.destroy();
 		if (n.tail != null) {
@@ -138,7 +138,7 @@ class LanesState extends FlxState {
 		rc.scale.set(0.85, 0.85);
 		var best:LaneNote = null;
 		var bd = 1e9;
-		for (n in active) {
+		for (n in live) {
 			if (n.lane != l || n.hit)
 				continue;
 			var d = Math.abs(n.t - pos);
@@ -191,7 +191,7 @@ class LanesState extends FlxState {
 		// spawn
 		var ahead = (720 + 200) / pxPerMs;
 		while (next < chart.notes.length && chart.notes[next].t - pos < ahead) {
-			active.push(spawn(chart.notes[next]));
+			live.push(spawn(chart.notes[next]));
 			next++;
 		}
 
@@ -209,9 +209,9 @@ class LanesState extends FlxState {
 		}
 
 		// notas
-		var i = active.length - 1;
+		var i = live.length - 1;
 		while (i >= 0) {
-			var n = active[i];
+			var n = live[i];
 			var y = REC_Y - (n.t - pos) * pxPerMs;
 			n.y = y - SIZE / 2;
 			if (n.tail != null)
@@ -226,7 +226,7 @@ class LanesState extends FlxState {
 		}
 
 		// fim (caso onComplete nao dispare)
-		if (started && next >= chart.notes.length && active.length == 0 && pos > inst.length - 100)
+		if (started && next >= chart.notes.length && live.length == 0 && pos > inst.length - 100)
 			finish();
 	}
 

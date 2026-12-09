@@ -82,7 +82,7 @@ class MenuState extends FlxState {
 		add(status);
 
 		Perm.request();
-		FlxG.signals.focusGained.add(onFocus);
+		FlxG.signals.focusGained.add(onGainFocus);
 		reload();
 	}
 
@@ -90,12 +90,12 @@ class MenuState extends FlxState {
 		status.text = s;
 	}
 
-	function onFocus():Void {
+	function onGainFocus():Void {
 		reload();
 	}
 
 	override public function destroy():Void {
-		FlxG.signals.focusGained.remove(onFocus);
+		FlxG.signals.focusGained.remove(onGainFocus);
 		super.destroy();
 	}
 
