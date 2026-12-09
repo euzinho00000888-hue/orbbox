@@ -9,6 +9,7 @@
 
 	<source path="source" />
 	<java path="java" if="android" />
+	<template path="templates/AndroidManifest.xml" rename="app/src/main/AndroidManifest.xml" if="android" />
 
 	<haxelib name="openfl" />
 	<haxelib name="flixel" />

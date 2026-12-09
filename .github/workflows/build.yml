@@ -26,10 +26,17 @@ jobs:
           haxelib run lime setup -alias -y
       - name: Compilar
         run: haxelib run lime build windows -release
+      - name: Localizar saida
+        shell: bash
+        run: |
+          find export -maxdepth 4 -type d | head -30
+          EXE=$(find export -name orbbox.exe | head -n 1)
+          echo "EXE=$EXE"
+          echo "WINBIN=$(dirname "$EXE")" >> $GITHUB_ENV
       - uses: actions/upload-artifact@v4
         with:
           name: orbbox-windows
-          path: export/release/windows/bin
+          path: ${{ env.WINBIN }}
 
   linux:
     runs-on: ubuntu-latest
@@ -55,9 +62,11 @@ jobs:
         run: haxelib run lime build linux -release
       - name: Empacotar
         run: |
-          cd export/release/linux/bin
-          chmod +x orbbox
-          tar -czf $GITHUB_WORKSPACE/orbbox-linux.tar.gz .
+          find export -maxdepth 4 -type d | head -30
+          BIN=$(dirname "$(find export -type f -name orbbox | head -n 1)")
+          echo "BIN=$BIN"
+          chmod +x "$BIN/orbbox"
+          tar -czf "$GITHUB_WORKSPACE/orbbox-linux.tar.gz" -C "$BIN" .
       - uses: actions/upload-artifact@v4
         with:
           name: orbbox-linux
@@ -105,16 +114,6 @@ jobs:
             -keystore=$RUNNER_TEMP/orbbox.keystore -keystore-alias=orbbox \
             -keystore-password=orbbox123 -keystore-alias-password=orbbox123 \
           || lime build android -debug
-      - name: Liberar acesso a pasta .orb (requestLegacyExternalStorage) e recompilar o APK
-        run: |
-          MANIFEST=$(find export -path "*src/main/AndroidManifest.xml" | head -n 1)
-          echo "Manifest: $MANIFEST"
-          grep -q requestLegacyExternalStorage "$MANIFEST" || sed -i 's/<application/<application android:requestLegacyExternalStorage="true"/' "$MANIFEST"
-          grep -n "<application" "$MANIFEST"
-          PROJ=$(dirname $(dirname $(dirname $(dirname "$MANIFEST"))))
-          cd "$PROJ"
-          chmod +x gradlew
-          if echo "$PROJ" | grep -q "/release/"; then ./gradlew assembleRelease; else ./gradlew assembleDebug; fi
       - uses: actions/upload-artifact@v4
         with:
           name: orbbox-android
