@@ -9,7 +9,6 @@ import flixel.text.FlxText;
 import flixel.tweens.FlxTween;
 import flixel.util.FlxColor;
 import flixel.util.FlxSpriteUtil;
-import openfl.media.Sound;
 
 private typedef ONote = {
 	var t:Float;
@@ -43,6 +42,9 @@ class OrbState extends FlxState {
 	var zone:FlxSprite;
 	var disc:FlxSprite;
 	var hud:Hud;
+	var audio:AudioEnv;
+	var level:Float = 0;
+	var video:BgVideo;
 
 	public function new(song:SongInfo) {
 		super();
@@ -60,13 +62,15 @@ class OrbState extends FlxState {
 		bgColor = 0xFF0B0B14;
 		try {
 			chart = OrbChart.load(song.dir + song.orbChart);
-			inst = FlxG.sound.load(Sound.fromFile(song.dir + song.inst));
+			audio = new AudioEnv(song.dir + song.inst);
+			inst = FlxG.sound.load(audio.sound);
 		} catch (e:Dynamic) {
 			failed = true;
 			add(new FlxText(40, 300, 1200, "Erro ao carregar a musica:\n" + Std.string(e) + "\n\nToque para voltar", 26));
 			return;
 		}
 		inst.onComplete = finish;
+		video = new BgVideo(this, song, 0.55);
 
 		var ring = new FlxSprite(CX - R - 6, CY - R - 6).makeGraphic(Std.int(R * 2 + 12), Std.int(R * 2 + 12), FlxColor.TRANSPARENT, true);
 		FlxSpriteUtil.drawCircle(ring, -1, -1, R, FlxColor.TRANSPARENT, {thickness: 6, color: 0xFF3B3B7A});
@@ -178,6 +182,7 @@ class OrbState extends FlxState {
 			if (pos >= 0) {
 				started = true;
 				inst.play();
+				video.play();
 				pos = inst.time;
 			}
 		} else if (Math.abs(pos - inst.time) > 30)
@@ -201,7 +206,13 @@ class OrbState extends FlxState {
 		var frac = (pos / beatLen) % 1;
 		if (frac < 0)
 			frac += 1;
-		var s = 1 + 0.04 * (1 - frac);
+		var beat = 1 - frac;
+		// cresce de acordo com o volume da musica
+		var target = audio.level(pos);
+		if (target < 0)
+			target = beat * 0.5; // sem analise: so o pulso da batida
+		level += (target - level) * Math.min(1, elapsed * (target > level ? 30 : 7));
+		var s = 1 + 0.03 * beat + 0.22 * level;
 		disc.scale.set(s, s);
 
 		var i = live.length - 1;

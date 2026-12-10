@@ -19,11 +19,16 @@ class LaneNote extends FlxSprite {
 	public var tail:FlxSprite;
 }
 
-/** Modo lanes: 4 colunas estilo FNF, usando inst.ogg + voices.ogg + chart da Psych Engine. */
+/**
+ * Modo lanes: 4 colunas estilo FNF, usando inst.ogg + voices.ogg + chart da Psych Engine.
+ * As lanes ficam no centro; o toque e feito nas 4 barras coloridas que cobrem a tela.
+ */
 class LanesState extends FlxState {
 	static inline var LANE_W = 150;
 	static inline var SIZE = 110;
 	static inline var REC_Y:Float = 590;
+	static inline var BAR_IDLE:Float = 0.10;
+	static inline var BAR_LIT:Float = 0.38;
 	static var COLORS:Array<Int> = [0xFFC24B99, 0xFF00FFFF, 0xFF12FA05, 0xFFF9393F];
 	static var KEYS:Array<Array<FlxKey>> = [[FlxKey.D, FlxKey.LEFT], [FlxKey.F, FlxKey.DOWN], [FlxKey.J, FlxKey.UP], [FlxKey.K, FlxKey.RIGHT]];
 
@@ -35,6 +40,9 @@ class LanesState extends FlxState {
 	var live:Array<LaneNote> = [];
 	var templates:Array<FlxSprite> = [];
 	var receptors:Array<FlxSprite> = [];
+	/** 4 barras de toque cobrindo a tela inteira (independentes das lanes). */
+	var bars:Array<FlxSprite> = [];
+	var video:BgVideo;
 	var tails:FlxGroup;
 	var heads:FlxGroup;
 	var inst:FlxSound;
@@ -66,6 +74,16 @@ class LanesState extends FlxState {
 		}
 		pxPerMs = 0.45 * chart.speed;
 		inst.onComplete = finish;
+		video = new BgVideo(this, song, 0.6);
+
+		// barras de toque: cada uma ocupa 1/4 da tela, de ponta a ponta
+		var bw = FlxG.width / 4;
+		for (i in 0...4) {
+			var bar = new FlxSprite(i * bw, 0).makeGraphic(Std.int(Math.ceil(bw)), FlxG.height, COLORS[i]);
+			bar.alpha = BAR_IDLE;
+			bars.push(bar);
+			add(bar);
+		}
 
 		for (i in 0...4) {
 			var lane = new FlxSprite(x0 + i * LANE_W, 0).makeGraphic(LANE_W - 6, 720, FlxColor.WHITE);
@@ -136,6 +154,7 @@ class LanesState extends FlxState {
 	function press(l:Int):Void {
 		var rc = receptors[l];
 		rc.scale.set(0.85, 0.85);
+		bars[l].alpha = BAR_LIT;
 		var best:LaneNote = null;
 		var bd = 1e9;
 		for (n in live) {
@@ -178,6 +197,7 @@ class LanesState extends FlxState {
 				inst.play();
 				if (voices != null)
 					voices.play();
+				video.play();
 				pos = inst.time;
 			}
 		} else {
@@ -200,13 +220,19 @@ class LanesState extends FlxState {
 			if (FlxG.keys.anyJustPressed(KEYS[l]))
 				press(l);
 		for (x in Tap.pressesX())
-			press(Std.int(Math.max(0, Math.min(3, x / 320))));
+			for (b in 0...4)
+				if (x >= bars[b].x && x < bars[b].x + bars[b].width) {
+					press(b);
+					break;
+				}
 
 		// receptores voltam ao tamanho normal
 		for (r in receptors) {
 			r.scale.x += (1 - r.scale.x) * Math.min(1, elapsed * 20);
 			r.scale.y = r.scale.x;
 		}
+		for (b in bars)
+			b.alpha += (BAR_IDLE - b.alpha) * Math.min(1, elapsed * 10);
 
 		// notas
 		var i = live.length - 1;

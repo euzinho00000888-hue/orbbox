@@ -10,4 +10,6 @@ typedef SongInfo = {
 	var voices:Null<String>;
 	var lanesChart:Null<String>;
 	var orbChart:Null<String>;
+	/** Clipe .mp4 opcional que passa no fundo. */
+	var video:Null<String>;
 }

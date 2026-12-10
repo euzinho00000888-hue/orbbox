@@ -75,7 +75,7 @@ class SongStore {
 			return false;
 		}
 		mkdirs(dir);
-		var allowed = ["ogg", "json", "xml", "png", "jpg", "txt"];
+		var allowed = ["ogg", "json", "xml", "png", "jpg", "txt", "mp4"];
 		for (e in entries) {
 			var fn = e.fileName.replace("\\", "/");
 			if (fn.endsWith("/") || fn.indexOf("__MACOSX") >= 0)
@@ -155,13 +155,16 @@ class SongStore {
 			inst: null,
 			voices: null,
 			lanesChart: null,
-			orbChart: null
+			orbChart: null,
+			video: null
 		};
 		var oggs:Array<String> = [];
 		var jsons:Array<String> = [];
 		for (f in FileSystem.readDirectory(dir)) {
 			var lf = f.toLowerCase();
-			if (lf.endsWith(".ogg"))
+			if (lf.endsWith(".mp4") && info.video == null)
+				info.video = f;
+			else if (lf.endsWith(".ogg"))
 				oggs.push(f);
 			else if (lf.endsWith(".xml")) {
 				var r = OrbChart.isOrb(dir + f);

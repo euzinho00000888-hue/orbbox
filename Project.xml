@@ -13,6 +13,8 @@
 
 	<haxelib name="openfl" />
 	<haxelib name="flixel" />
+	<!-- video de fundo (.mp4) -->
+	<haxelib name="hxvlc" if="android || windows" />
 
 	<haxedef name="FLX_NO_DEBUG" unless="debug" />
 	<haxedef name="FLX_NO_FOCUS_LOST_SCREEN" />

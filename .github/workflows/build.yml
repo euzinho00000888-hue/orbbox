@@ -23,6 +23,7 @@ jobs:
           haxelib install openfl 9.3.3 --quiet
           haxelib install flixel 5.6.2 --quiet
           haxelib install hxcpp --quiet
+          haxelib install hxvlc --quiet
           haxelib run lime setup -alias -y
       - name: Compilar
         run: haxelib run lime build windows -release
@@ -98,6 +99,7 @@ jobs:
           haxelib install openfl 9.3.3 --quiet
           haxelib install flixel 5.6.2 --quiet
           haxelib install hxcpp --quiet
+          haxelib install hxvlc --quiet
           haxelib run lime setup -alias -y
           lime config ANDROID_SDK $ANDROID_HOME
           lime config ANDROID_NDK_ROOT ${{ steps.ndk.outputs.ndk-path }}
