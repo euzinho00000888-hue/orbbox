@@ -51,7 +51,7 @@ Musicas enviadas ficam `approved: false`; aprove no console do Firebase (Firesto
 O botao SITE do jogo abre `https://orbbox-three.vercel.app` (ajuste em `source/Config.hx`).
 
 ## Onde ficam as musicas
-- **Android:** o jogo cria a pasta oculta `.orb` no armazenamento interno (`/storage/emulated/0/.orb`). Coloque os `.zip` la (gerenciador de arquivos com "mostrar ocultos"). Aceite a permissao de arquivos quando o jogo pedir.
+- **Android:** o jogo cria a pasta oculta `.orb` no armazenamento interno (`/storage/emulated/0/.orb`). Coloque os `.zip` la (gerenciador de arquivos com "mostrar ocultos", recomendado ZArchiver.). Aceite a permissao de arquivos quando o jogo pedir.
 - **PC:** o jogo cria a pasta `orb` dentro de Downloads (`Downloads/orb`).
 
 Ao abrir o jogo (ou tocar em ATUALIZAR) os zips novos aparecem na lista. APAGAR MUSICA remove o `.zip` da pasta.
