@@ -3,6 +3,7 @@ package;
 import flixel.FlxG;
 import flixel.FlxSprite;
 import flixel.FlxState;
+import flixel.effects.particles.FlxEmitter;
 import flixel.text.FlxText;
 import flixel.util.FlxColor;
 import flixel.util.FlxSpriteUtil;
@@ -23,6 +24,8 @@ class MenuState extends FlxState {
 	var btnPlay:UiButton;
 	var btnDel:UiButton;
 	var orbit:FlxSprite;
+	var trail:FlxEmitter;
+	var leaving = false;
 	var t:Float = 0;
 	var delArmed:Float = 0;
 
@@ -30,6 +33,8 @@ class MenuState extends FlxState {
 		super.create();
 		bgColor = 0xFF0B0B14;
 		FlxG.mouse.visible = true;
+		FlxG.camera.fade(FlxColor.BLACK, 0.25, true);
+		Fx.floaters(this, FlxG.width, FlxG.height);
 
 		var title = new FlxText(50, 40, 600, "orbbox", 72);
 		title.setBorderStyle(OUTLINE, 0xFF6A4CFF, 3);
@@ -39,6 +44,8 @@ class MenuState extends FlxState {
 		var ring = new FlxSprite(1110, 30).makeGraphic(120, 120, FlxColor.TRANSPARENT, true);
 		FlxSpriteUtil.drawCircle(ring, -1, -1, 54, FlxColor.TRANSPARENT, {thickness: 4, color: 0xFF3B3B7A});
 		add(ring);
+		trail = Fx.trail(0xFF35E0FF);
+		add(trail);
 		orbit = new FlxSprite().makeGraphic(24, 24, FlxColor.TRANSPARENT, true);
 		FlxSpriteUtil.drawCircle(orbit, -1, -1, 10, 0xFF35E0FF, {thickness: 2, color: FlxColor.WHITE});
 		add(orbit);
@@ -169,11 +176,16 @@ class MenuState extends FlxState {
 	function play():Void {
 		if (songs.length == 0)
 			return;
+		if (leaving)
+			return;
+		leaving = true;
 		var s = songs[sel];
-		if (mode == 0)
-			FlxG.switchState(new LanesState(s));
-		else
-			FlxG.switchState(new OrbState(s));
+		FlxG.camera.fade(FlxColor.BLACK, 0.2, false, function() {
+			if (mode == 0)
+				FlxG.switchState(new LanesState(s));
+			else
+				FlxG.switchState(new OrbState(s));
+		});
 	}
 
 	function onDelete():Void {
@@ -196,6 +208,7 @@ class MenuState extends FlxState {
 		t += elapsed;
 		orbit.x = 1170 + Math.cos(t * 2) * 54 - 12;
 		orbit.y = 90 + Math.sin(t * 2) * 54 - 12;
+		trail.setPosition(orbit.x + 12, orbit.y + 12);
 		if (FlxG.mouse.wheel != 0)
 			scrollBy(-FlxG.mouse.wheel);
 		if (delArmed > 0) {

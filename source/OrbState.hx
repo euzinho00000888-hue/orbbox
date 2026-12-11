@@ -3,6 +3,7 @@ package;
 import flixel.FlxG;
 import flixel.FlxSprite;
 import flixel.FlxState;
+import flixel.effects.particles.FlxEmitter;
 import flixel.input.keyboard.FlxKey;
 import flixel.sound.FlxSound;
 import flixel.text.FlxText;
@@ -45,6 +46,7 @@ class OrbState extends FlxState {
 	var audio:AudioEnv;
 	var level:Float = 0;
 	var video:BgVideo;
+	var fx:FlxEmitter;
 
 	public function new(song:SongInfo) {
 		super();
@@ -96,6 +98,8 @@ class OrbState extends FlxState {
 		tpl.push(makeOrb(NOTE_SIZE, 0xFF35E0FF, FlxColor.WHITE, 3)); // horario
 		tpl.push(makeOrb(NOTE_SIZE, 0xFFFF4FD8, FlxColor.WHITE, 3)); // anti-horario
 
+		fx = Fx.hitEmitter();
+		add(fx);
 		hud = new Hud(CY + R + 5 - 70);
 		add(hud);
 		var hint = new FlxText(0, 690, 1280, "Toque na tela / ESPACO quando a bolinha passar pela zona", 18);
@@ -159,6 +163,7 @@ class OrbState extends FlxState {
 		live.remove(best);
 		var spr = best.spr;
 		var dir = best.dir;
+		Fx.burst(fx, spr.x + spr.width / 2, spr.y + spr.height / 2, Hud.COLORS[r], r == 0 ? 14 : 9);
 		FlxTween.tween(spr.scale, {x: 2.2, y: 2.2}, 0.25);
 		FlxTween.tween(spr, {alpha: 0}, 0.25, {onComplete: function(_) release(spr, dir)});
 	}
@@ -220,7 +225,10 @@ class OrbState extends FlxState {
 			var n = live[i];
 			var dt = n.t - pos;
 			if (dt < -Hud.WINDOW) {
+				var lost = hud.combo >= 10;
 				hud.judge(4);
+				if (lost)
+					FlxG.camera.shake(0.004, 0.15);
 				release(n.spr, n.dir);
 				live.splice(i, 1);
 				i--;

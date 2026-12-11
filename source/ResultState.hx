@@ -3,6 +3,9 @@ package;
 import flixel.FlxG;
 import flixel.FlxState;
 import flixel.text.FlxText;
+import flixel.tweens.FlxEase;
+import flixel.tweens.FlxTween;
+import flixel.util.FlxColor;
 
 class ResultState extends FlxState {
 	var songName:String;
@@ -28,6 +31,9 @@ class ResultState extends FlxState {
 		super.create();
 		bgColor = 0xFF0B0B14;
 		FlxG.mouse.visible = true;
+		FlxG.camera.fade(FlxColor.BLACK, 0.25, true);
+		if (acc >= 85)
+			Fx.confetti(this, FlxG.width);
 		var rank = acc >= 95 ? "S" : acc >= 85 ? "A" : acc >= 70 ? "B" : acc >= 55 ? "C" : "D";
 
 		var t = new FlxText(0, 40, 1280, songName + "  -  " + modeName, 36);
@@ -37,6 +43,10 @@ class ResultState extends FlxState {
 		r.alignment = CENTER;
 		r.color = 0xFF6A4CFF;
 		add(r);
+		r.scale.set(0, 0);
+		FlxTween.tween(r.scale, {x: 1, y: 1}, 0.5, {startDelay: 0.2, ease: FlxEase.backOut});
+		if (rank == "S")
+			FlxG.camera.flash(FlxColor.WHITE, 0.6);
 		var s = new FlxText(0, 300, 1280, "Score " + score + "\nPrecisao " + Std.string(Math.round(acc * 100) / 100) + "%\nCombo maximo " + maxCombo, 32);
 		s.alignment = CENTER;
 		add(s);

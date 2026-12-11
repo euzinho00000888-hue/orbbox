@@ -2,6 +2,10 @@
 
 Jogo de ritmo sandbox em HaxeFlixel (Android, Windows, Linux). As musicas sao `.zip` colocados numa pasta (veja abaixo).
 
+## Updates
+- **0.0.4 (opcional)**: nova tela de carregamento do Haxe (fundo azul, logo do Haxe e barra no rodape). Ao terminar de carregar toca o som `flixel.ogg` do HaxeFlixel.
+  - Efeitos visuais (so flixel, sem libs extras): bolinhas flutuando e rastro da orbita no menu, explosao de particulas ao acertar notas, tremida de tela ao quebrar combo >= 10, confete e rank animado na tela de resultado (A ou melhor), fade entre telas.
+
 ## Modos
 - **Lanes**: musicas do FNF. O zip precisa ter `Inst.ogg`, `Voices.ogg` (opcional) e o chart `.json` da Psych Engine. Teclas D F J K / setas, ou toque nas 4 barras coloridas que cobrem a tela (cada barra = uma lane; as lanes continuam no centro).
 - **Orbbox**: as notas giram ao redor do circulo; toque (ou ESPACO) quando passarem pela zona no topo. O zip precisa ter a musica `.ogg` (`inst.ogg` ou `song.ogg`) e um `.xml` (veja `examples/exemplo-orbbox.xml`).

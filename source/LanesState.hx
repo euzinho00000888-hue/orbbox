@@ -3,6 +3,7 @@ package;
 import flixel.FlxG;
 import flixel.FlxSprite;
 import flixel.FlxState;
+import flixel.effects.particles.FlxEmitter;
 import flixel.group.FlxGroup;
 import flixel.input.keyboard.FlxKey;
 import flixel.sound.FlxSound;
@@ -52,6 +53,7 @@ class LanesState extends FlxState {
 	var finished = false;
 	var failed = false;
 	var hud:Hud;
+	var fx:FlxEmitter;
 
 	public function new(song:SongInfo) {
 		super();
@@ -104,6 +106,8 @@ class LanesState extends FlxState {
 		heads = new FlxGroup();
 		add(tails);
 		add(heads);
+		fx = Fx.hitEmitter();
+		add(fx);
 		hud = new Hud(280);
 		add(hud);
 		var back = new UiButton(10, 10, 110, 46, "SAIR", 22, 0xFF2B2B52, toMenu);
@@ -170,6 +174,7 @@ class LanesState extends FlxState {
 			return; // toque sem nota: sem penalidade (sandbox)
 		best.hit = true;
 		hud.judge(Hud.ratingFor(bd));
+		Fx.burst(fx, rc.x + rc.width / 2, rc.y + rc.height / 2, COLORS[l], 10);
 		if (voices != null)
 			voices.volume = 1;
 		drop(best);
@@ -243,7 +248,10 @@ class LanesState extends FlxState {
 			if (n.tail != null)
 				n.tail.y = REC_Y - (n.t + n.len - pos) * pxPerMs;
 			if (pos - n.t > Hud.WINDOW) {
+				var lost = hud.combo >= 10;
 				hud.judge(4);
+				if (lost)
+					FlxG.camera.shake(0.004, 0.15);
 				if (voices != null)
 					voices.volume = 0;
 				drop(n);

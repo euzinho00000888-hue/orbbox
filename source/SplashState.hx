@@ -11,6 +11,7 @@ import openfl.display.GradientType;
 import openfl.display.Shape;
 import openfl.display.SpreadMethod;
 import openfl.geom.Matrix;
+import openfl.utils.Assets;
 
 /**
  * Tela de carregamento do Haxe (Update 0.0.4).
@@ -104,15 +105,15 @@ class SplashState extends FlxState {
 		var c = canvas / 2;
 		var sh = new Shape();
 		var g = sh.graphics;
-		inline function P(x:Float, y:Float)
+		inline function pt(x:Float, y:Float)
 			return rot(i, x, y);
-		var a = P(-U, -U);
-		var b = P(-80, -U);
-		var cc = P(-35, -U + 2);
-		var d = P(0, -D);
-		var e = P(-D, 0);
-		var f = P(-U + 2, -35);
-		var h = P(-U, -80);
+		var a = pt(-U, -U);
+		var b = pt(-80, -U);
+		var cc = pt(-35, -U + 2);
+		var d = pt(0, -D);
+		var e = pt(-D, 0);
+		var f = pt(-U + 2, -35);
+		var h = pt(-U, -80);
 		g.beginFill(PIECES[i] & 0xFFFFFF, 1);
 		g.moveTo(c + a.x * k, c + a.y * k);
 		g.lineTo(c + b.x * k, c + b.y * k);
@@ -143,13 +144,28 @@ class SplashState extends FlxState {
 		return bd;
 	}
 
-	/** Toca o som do Flixel (assets/sounds/flixel.ogg do HaxeFlixel). */
+	/**
+	 * Toca o flixel.ogg do HaxeFlixel. O id do asset leva a extensao
+	 * (flixel/sounds/flixel.ogg = assets/flixel/sounds/ no APK), por isso testa alguns nomes.
+	 */
 	function playFlixelSound():Void {
-		try {
-			var s = FlxG.sound.load("flixel/sounds/flixel");
-			s.persist = true; // nao corta o som quando troca de tela
-			s.play();
-		} catch (e:Dynamic) {}
+		var ids = [
+			"flixel/sounds/flixel.ogg",
+			"flixel/sounds/flixel",
+			"assets/flixel/sounds/flixel.ogg",
+			"assets/sounds/flixel.ogg",
+			"flixel/sounds/flixel.mp3"
+		];
+		for (id in ids) {
+			if (!Assets.exists(id))
+				continue;
+			try {
+				var snd = FlxG.sound.load(id);
+				snd.persist = true; // nao corta o som quando troca de tela
+				snd.play();
+			} catch (e:Dynamic) {}
+			return;
+		}
 	}
 
 	override public function update(elapsed:Float):Void {
