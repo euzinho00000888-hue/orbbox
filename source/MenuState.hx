@@ -76,6 +76,7 @@ class MenuState extends FlxState {
 			Perm.request();
 			reload();
 		}));
+		add(new UiButton(550, 640, 180, 56, "OPCOES", 24, 0xFF2B2B52, function() FlxG.switchState(new OptionsState())));
 		add(new UiButton(330, 640, 200, 56, "SITE", 24, 0xFF2B2B52, function() FlxG.openURL(Config.SITE_URL)));
 
 		status = new FlxText(50, 570, 1180, "", 20);

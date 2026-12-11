@@ -18,7 +18,7 @@ class BgVideo {
 	/** dim = quanto escurecer o video (0 a 1) para as notas aparecerem. */
 	public function new(state:FlxState, song:SongInfo, dim:Float) {
 		#if hxvlc
-		if (song.video == null)
+		if (song.video == null || !Prefs.video)
 			return;
 		try {
 			v = new FlxVideoSprite(0, 0);
