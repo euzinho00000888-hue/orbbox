@@ -44,6 +44,16 @@ cd orbbox
 git add -A && git commit -m "update" && git push
 ```
 
+## Site + Firestore (sem Storage)
+O site (`site/index.html`) so guarda nome, descricao e **link** do MediaFire/Drive no Firestore.
+```sh
+npm i -g firebase-tools
+firebase login --no-localhost
+firebase deploy          # publica site/ e firestore.rules
+```
+Musicas enviadas ficam `approved: false`; aprove no console do Firebase (Firestore > songs > campo `approved` = true).
+O botao SITE do jogo abre `https://orbbox-three.vercel.app` (ajuste em `source/Config.hx`).
+
 ## Onde ficam as musicas
 - **Android:** o jogo cria a pasta oculta `.orb` no armazenamento interno (`/storage/emulated/0/.orb`). Coloque os `.zip` la (gerenciador de arquivos com "mostrar ocultos"). Aceite a permissao de arquivos quando o jogo pedir.
 - **PC:** o jogo cria a pasta `orb` dentro de Downloads (`Downloads/orb`).

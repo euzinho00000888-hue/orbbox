@@ -24,7 +24,7 @@ class SplashState extends FlxState {
 	static inline var GREEN = 0xFF00B822;
 	static inline var BAR_COLOR = 0xFF5C65E8;
 	static inline var BAR_H = 16;
-	static inline var LOAD_TIME = 2.2; // segundos ate a barra encher
+	static inline var LOAD_TIME = 9.9; // segundos ate a barra encher
 	static inline var HOLD_TIME = 0.7; // pausa com a barra cheia (deixa o som tocar)
 
 	var bar:FlxSprite;

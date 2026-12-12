@@ -17,7 +17,6 @@
 	<haxelib name="hxvlc" if="android || windows" />
 
 	<icon path="assets/icon.svg" />
-	<!-- debugger do HaxeFlixel (FPS, logs, console) tambem no APK -->
 	<haxedef name="FLX_NO_FOCUS_LOST_SCREEN" />
 
 	<!-- Android -->

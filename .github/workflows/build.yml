@@ -22,7 +22,8 @@ jobs:
           haxelib install lime 8.1.2 --quiet
           haxelib install openfl 9.3.3 --quiet
           haxelib install flixel 5.6.2 --quiet
-          haxelib install hxcpp --quiet
+          haxelib git hxcpp https://github.com/HaxeFoundation/hxcpp
+          (cd "$(haxelib libpath hxcpp)/tools/hxcpp" && haxe compile.hxml)
           haxelib install hxvlc --quiet
           haxelib run lime setup -alias -y
       - name: Compilar
@@ -57,7 +58,8 @@ jobs:
           haxelib install lime 8.1.2 --quiet
           haxelib install openfl 9.3.3 --quiet
           haxelib install flixel 5.6.2 --quiet
-          haxelib install hxcpp --quiet
+          haxelib git hxcpp https://github.com/HaxeFoundation/hxcpp
+          (cd "$(haxelib libpath hxcpp)/tools/hxcpp" && haxe compile.hxml)
           haxelib run lime setup -alias -y
       - name: Compilar
         run: haxelib run lime build linux -release
@@ -98,7 +100,8 @@ jobs:
           haxelib install lime 8.1.2 --quiet
           haxelib install openfl 9.3.3 --quiet
           haxelib install flixel 5.6.2 --quiet
-          haxelib install hxcpp --quiet
+          haxelib git hxcpp https://github.com/HaxeFoundation/hxcpp
+          (cd "$(haxelib libpath hxcpp)/tools/hxcpp" && haxe compile.hxml)
           haxelib install hxvlc --quiet
           haxelib run lime setup -alias -y
           lime config ANDROID_SDK $ANDROID_HOME
